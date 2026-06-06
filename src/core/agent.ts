@@ -2,128 +2,164 @@ import { resolve as resolvePath } from "node:path";
 import type { AgentContext, AgentFileContext } from "./types";
 
 interface AgentContextLoadOptions {
-  cwd?: string;
+	cwd?: string;
+}
+
+/** Produce a short deterministic hash from a string for auto-generated annotation IDs. */
+function simpleHash(input: string): string {
+	let hash = 0;
+	for (let i = 0; i < input.length; i++) {
+		hash = (hash * 31 + input.charCodeAt(i)) | 0;
+	}
+	return Math.abs(hash).toString(36);
+}
+
+/** Build a stable annotation ID from content when no explicit ID is provided. */
+function stableAnnotationId(
+	filePath: string,
+	summary: string,
+	oldRange?: [number, number],
+	newRange?: [number, number],
+	index?: number,
+): string {
+	const key = [filePath, summary, JSON.stringify(oldRange), JSON.stringify(newRange)].join("|");
+	const suffix = index !== undefined ? `:${index}` : "";
+	return `auto:${simpleHash(key)}${suffix}`;
 }
 
 /** Normalize one file entry from the optional agent-context sidecar JSON. */
 function normalizeAnnotationFile(file: unknown): AgentFileContext {
-  if (!file || typeof file !== "object") {
-    throw new Error("Agent context files must be objects.");
-  }
+	if (!file || typeof file !== "object") {
+		throw new Error("Agent context files must be objects.");
+	}
 
-  const value = file as Record<string, unknown>;
+	const value = file as Record<string, unknown>;
 
-  if (typeof value.path !== "string" || value.path.length === 0) {
-    throw new Error("Agent context file entries require a non-empty path.");
-  }
+	if (typeof value.path !== "string" || value.path.length === 0) {
+		throw new Error("Agent context file entries require a non-empty path.");
+	}
 
-  const annotations = Array.isArray(value.annotations) ? value.annotations : [];
+	const annotations = Array.isArray(value.annotations) ? value.annotations : [];
 
-  return {
-    path: value.path,
-    summary: typeof value.summary === "string" ? value.summary : undefined,
-    annotations: annotations.map((annotation) => {
-      if (!annotation || typeof annotation !== "object") {
-        throw new Error("Agent annotations must be objects.");
-      }
+	const filePath = value.path;
 
-      const item = annotation as Record<string, unknown>;
+	return {
+		path: filePath,
+		summary: typeof value.summary === "string" ? value.summary : undefined,
+		annotations: annotations.map((annotation, index) => {
+			if (!annotation || typeof annotation !== "object") {
+				throw new Error("Agent annotations must be objects.");
+			}
 
-      if (typeof item.summary !== "string" || item.summary.length === 0) {
-        throw new Error("Each agent annotation requires a summary.");
-      }
+			const item = annotation as Record<string, unknown>;
 
-      /** Normalize a line-range tuple if the sidecar provides one. */
-      const normalizeRange = (range: unknown) => {
-        if (!Array.isArray(range) || range.length !== 2) {
-          return undefined;
-        }
+			if (typeof item.summary !== "string" || item.summary.length === 0) {
+				throw new Error("Each agent annotation requires a summary.");
+			}
 
-        const [start, end] = range;
+			/** Normalize a line-range tuple if the sidecar provides one. */
+			const normalizeRange = (range: unknown) => {
+				if (!Array.isArray(range) || range.length !== 2) {
+					return undefined;
+				}
 
-        if (
-          typeof start !== "number" ||
-          typeof end !== "number" ||
-          !Number.isInteger(start) ||
-          !Number.isInteger(end)
-        ) {
-          throw new Error("Annotation ranges must be integer tuples.");
-        }
+				const [start, end] = range;
 
-        if (start < 1 || end < 1) {
-          throw new Error("Annotation ranges must use positive 1-based line numbers.");
-        }
+				if (
+					typeof start !== "number" ||
+					typeof end !== "number" ||
+					!Number.isInteger(start) ||
+					!Number.isInteger(end)
+				) {
+					throw new Error("Annotation ranges must be integer tuples.");
+				}
 
-        if (end < start) {
-          throw new Error("Annotation ranges must be ordered start..end tuples.");
-        }
+				if (start < 1 || end < 1) {
+					throw new Error("Annotation ranges must use positive 1-based line numbers.");
+				}
 
-        return [start, end] as [number, number];
-      };
+				if (end < start) {
+					throw new Error("Annotation ranges must be ordered start..end tuples.");
+				}
 
-      return {
-        id: typeof item.id === "string" ? item.id : undefined,
-        oldRange: normalizeRange(item.oldRange),
-        newRange: normalizeRange(item.newRange),
-        summary: item.summary,
-        rationale: typeof item.rationale === "string" ? item.rationale : undefined,
-        tags: Array.isArray(item.tags)
-          ? item.tags.filter((tag): tag is string => typeof tag === "string")
-          : undefined,
-        confidence:
-          item.confidence === "low" || item.confidence === "medium" || item.confidence === "high"
-            ? item.confidence
-            : undefined,
-        source: typeof item.source === "string" ? item.source : undefined,
-        author: typeof item.author === "string" ? item.author : undefined,
-        createdAt: typeof item.createdAt === "string" ? item.createdAt : undefined,
-      };
-    }),
-  };
+				return [start, end] as [number, number];
+			};
+
+			const normalizedOldRange = normalizeRange(item.oldRange);
+			const normalizedNewRange = normalizeRange(item.newRange);
+
+			return {
+				id:
+					typeof item.id === "string"
+						? item.id
+						: stableAnnotationId(
+								filePath,
+								item.summary,
+								normalizedOldRange,
+								normalizedNewRange,
+								index,
+							),
+				oldRange: normalizedOldRange,
+				newRange: normalizedNewRange,
+				summary: item.summary,
+				rationale: typeof item.rationale === "string" ? item.rationale : undefined,
+				tags: Array.isArray(item.tags)
+					? item.tags.filter((tag): tag is string => typeof tag === "string")
+					: undefined,
+				confidence:
+					item.confidence === "low" || item.confidence === "medium" || item.confidence === "high"
+						? item.confidence
+						: undefined,
+				source: typeof item.source === "string" ? item.source : undefined,
+				author: typeof item.author === "string" ? item.author : undefined,
+				createdAt: typeof item.createdAt === "string" ? item.createdAt : undefined,
+			};
+		}),
+	};
 }
 
 /** Load the optional agent-context sidecar from a file path or stdin. */
 export async function loadAgentContext(
-  pathOrDash?: string,
-  { cwd = process.cwd() }: AgentContextLoadOptions = {},
+	pathOrDash?: string,
+	{ cwd = process.cwd() }: AgentContextLoadOptions = {},
 ): Promise<AgentContext | null> {
-  if (!pathOrDash) {
-    return null;
-  }
+	if (!pathOrDash) {
+		return null;
+	}
 
-  const raw =
-    pathOrDash === "-"
-      ? await new Response(Bun.stdin.stream()).text()
-      : await Bun.file(resolvePath(cwd, pathOrDash)).text();
+	const raw =
+		pathOrDash === "-"
+			? await new Response(Bun.stdin.stream()).text()
+			: await Bun.file(resolvePath(cwd, pathOrDash)).text();
 
-  const parsed = JSON.parse(raw) as Record<string, unknown>;
+	const parsed = JSON.parse(raw) as Record<string, unknown>;
 
-  if (!parsed || typeof parsed !== "object") {
-    throw new Error("Agent context must be a JSON object.");
-  }
+	if (!parsed || typeof parsed !== "object") {
+		throw new Error("Agent context must be a JSON object.");
+	}
 
-  const files = Array.isArray(parsed.files) ? parsed.files.map(normalizeAnnotationFile) : [];
+	const files = Array.isArray(parsed.files) ? parsed.files.map(normalizeAnnotationFile) : [];
 
-  return {
-    version: typeof parsed.version === "number" ? parsed.version : 1,
-    summary: typeof parsed.summary === "string" ? parsed.summary : undefined,
-    files,
-  };
+	return {
+		version: typeof parsed.version === "number" ? parsed.version : 1,
+		summary: typeof parsed.summary === "string" ? parsed.summary : undefined,
+		files,
+	};
 }
 
 /** Match agent context to a diff file by current path first, then previous path for renames. */
 export function findAgentFileContext(
-  agentContext: AgentContext | null,
-  currentPath: string,
-  previousPath?: string,
+	agentContext: AgentContext | null,
+	currentPath: string,
+	previousPath?: string,
 ): AgentFileContext | null {
-  if (!agentContext) {
-    return null;
-  }
+	if (!agentContext) {
+		return null;
+	}
 
-  return (
-    agentContext.files.find(
-      (file) => file.path === currentPath || (previousPath ? file.path === previousPath : false),
-    ) ?? null
-  );
+	return (
+		agentContext.files.find(
+			(file) => file.path === currentPath || (previousPath ? file.path === previousPath : false),
+		) ?? null
+	);
 }

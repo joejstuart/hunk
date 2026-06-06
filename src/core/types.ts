@@ -9,358 +9,359 @@ export type ReviewNoteSource = "ai" | "agent" | "user";
 export type SessionCommentListType = "live" | "all" | ReviewNoteSource;
 
 export interface UserNoteLineTarget {
-  side: "old" | "new";
-  line: number;
+	side: "old" | "new";
+	line: number;
 }
 
 export interface AgentAnnotation {
-  id?: string;
-  oldRange?: [number, number];
-  newRange?: [number, number];
-  summary: string;
-  rationale?: string;
-  tags?: string[];
-  confidence?: "low" | "medium" | "high";
-  source?: string;
-  title?: string;
-  author?: string;
-  createdAt?: string;
-  updatedAt?: string;
-  editable?: boolean;
+	id?: string;
+	oldRange?: [number, number];
+	newRange?: [number, number];
+	summary: string;
+	rationale?: string;
+	tags?: string[];
+	confidence?: "low" | "medium" | "high";
+	source?: string;
+	title?: string;
+	author?: string;
+	createdAt?: string;
+	updatedAt?: string;
+	editable?: boolean;
 }
 
 export interface AgentFileContext {
-  path: string;
-  summary?: string;
-  annotations: AgentAnnotation[];
+	path: string;
+	summary?: string;
+	annotations: AgentAnnotation[];
 }
 
 export interface AgentContext {
-  version: number;
-  summary?: string;
-  files: AgentFileContext[];
+	version: number;
+	summary?: string;
+	files: AgentFileContext[];
 }
 
 export interface DiffFile {
-  id: string;
-  path: string;
-  previousPath?: string;
-  patch: string;
-  language?: string;
-  stats: {
-    additions: number;
-    deletions: number;
-  };
-  metadata: FileDiffMetadata;
-  lineMoveKinds?: DiffLineMoveKinds;
-  agent: AgentFileContext | null;
-  isUntracked?: boolean;
-  isBinary?: boolean;
-  isTooLarge?: boolean;
-  statsTruncated?: boolean;
-  // Optional capability for fetching the file's full text on either side.
-  // Loaders attach this when source content is reachable; absent when not.
-  sourceFetcher?: FileSourceFetcher;
+	id: string;
+	path: string;
+	previousPath?: string;
+	patch: string;
+	language?: string;
+	stats: {
+		additions: number;
+		deletions: number;
+	};
+	metadata: FileDiffMetadata;
+	lineMoveKinds?: DiffLineMoveKinds;
+	agent: AgentFileContext | null;
+	isUntracked?: boolean;
+	isBinary?: boolean;
+	isTooLarge?: boolean;
+	statsTruncated?: boolean;
+	// Optional capability for fetching the file's full text on either side.
+	// Loaders attach this when source content is reachable; absent when not.
+	sourceFetcher?: FileSourceFetcher;
 }
 
 export type DiffLineMoveKind = "moved";
 
 export interface DiffLineMoveKinds {
-  additionLines: Array<DiffLineMoveKind | undefined>;
-  deletionLines: Array<DiffLineMoveKind | undefined>;
+	additionLines: Array<DiffLineMoveKind | undefined>;
+	deletionLines: Array<DiffLineMoveKind | undefined>;
 }
 
 export interface Changeset {
-  id: string;
-  sourceLabel: string;
-  title: string;
-  summary?: string;
-  agentSummary?: string;
-  files: DiffFile[];
+	id: string;
+	sourceLabel: string;
+	title: string;
+	summary?: string;
+	agentSummary?: string;
+	files: DiffFile[];
 }
 
 export interface CommonOptions {
-  mode?: LayoutMode;
-  vcs?: VcsMode;
-  theme?: string;
-  agentContext?: string;
-  pager?: boolean;
-  watch?: boolean;
-  excludeUntracked?: boolean;
-  lineNumbers?: boolean;
-  wrapLines?: boolean;
-  hunkHeaders?: boolean;
-  agentNotes?: boolean;
-  copyDecorations?: boolean;
-  transparentBackground?: boolean;
-  colorMoved?: boolean;
+	mode?: LayoutMode;
+	vcs?: VcsMode;
+	theme?: string;
+	agentContext?: string;
+	pager?: boolean;
+	watch?: boolean;
+	excludeUntracked?: boolean;
+	lineNumbers?: boolean;
+	wrapLines?: boolean;
+	hunkHeaders?: boolean;
+	agentNotes?: boolean;
+	copyDecorations?: boolean;
+	transparentBackground?: boolean;
+	colorMoved?: boolean;
 }
 
 export interface CustomSyntaxColorsConfig {
-  default?: string;
-  keyword?: string;
-  string?: string;
-  comment?: string;
-  number?: string;
-  function?: string;
-  property?: string;
-  type?: string;
-  punctuation?: string;
+	default?: string;
+	keyword?: string;
+	string?: string;
+	comment?: string;
+	number?: string;
+	function?: string;
+	property?: string;
+	type?: string;
+	punctuation?: string;
 }
 
 export interface CustomThemeConfig {
-  base?: string;
-  label?: string;
-  background?: string;
-  panel?: string;
-  panelAlt?: string;
-  border?: string;
-  accent?: string;
-  accentMuted?: string;
-  text?: string;
-  muted?: string;
-  addedBg?: string;
-  removedBg?: string;
-  movedAddedBg?: string;
-  movedRemovedBg?: string;
-  contextBg?: string;
-  addedContentBg?: string;
-  removedContentBg?: string;
-  contextContentBg?: string;
-  addedSignColor?: string;
-  removedSignColor?: string;
-  lineNumberBg?: string;
-  lineNumberFg?: string;
-  selectedHunk?: string;
-  badgeAdded?: string;
-  badgeRemoved?: string;
-  badgeNeutral?: string;
-  fileNew?: string;
-  fileDeleted?: string;
-  fileRenamed?: string;
-  fileModified?: string;
-  fileUntracked?: string;
-  noteBorder?: string;
-  noteBackground?: string;
-  noteTitleBackground?: string;
-  noteTitleText?: string;
-  syntax?: CustomSyntaxColorsConfig;
+	base?: string;
+	label?: string;
+	background?: string;
+	panel?: string;
+	panelAlt?: string;
+	border?: string;
+	accent?: string;
+	accentMuted?: string;
+	text?: string;
+	muted?: string;
+	addedBg?: string;
+	removedBg?: string;
+	movedAddedBg?: string;
+	movedRemovedBg?: string;
+	contextBg?: string;
+	addedContentBg?: string;
+	removedContentBg?: string;
+	contextContentBg?: string;
+	addedSignColor?: string;
+	removedSignColor?: string;
+	lineNumberBg?: string;
+	lineNumberFg?: string;
+	selectedHunk?: string;
+	badgeAdded?: string;
+	badgeRemoved?: string;
+	badgeNeutral?: string;
+	fileNew?: string;
+	fileDeleted?: string;
+	fileRenamed?: string;
+	fileModified?: string;
+	fileUntracked?: string;
+	noteBorder?: string;
+	noteBackground?: string;
+	noteTitleBackground?: string;
+	noteTitleText?: string;
+	syntax?: CustomSyntaxColorsConfig;
 }
 
 export interface PersistedViewPreferences {
-  mode: LayoutMode;
-  theme?: string;
-  showLineNumbers: boolean;
-  wrapLines: boolean;
-  showHunkHeaders: boolean;
-  showAgentNotes: boolean;
-  copyDecorations: boolean;
+	mode: LayoutMode;
+	theme?: string;
+	showLineNumbers: boolean;
+	wrapLines: boolean;
+	showHunkHeaders: boolean;
+	showAgentNotes: boolean;
+	copyDecorations: boolean;
 }
 
 export interface HelpCommandInput {
-  kind: "help";
-  text: string;
+	kind: "help";
+	text: string;
 }
 
 export interface PagerCommandInput {
-  kind: "pager";
-  options: CommonOptions;
+	kind: "pager";
+	options: CommonOptions;
 }
 
 export interface DaemonServeCommandInput {
-  kind: "daemon-serve";
+	kind: "daemon-serve";
 }
 
 export type SessionCommandOutput = "text" | "json";
 
 export interface SessionSelectorInput {
-  sessionId?: string;
-  sessionPath?: string;
-  repoRoot?: string;
+	sessionId?: string;
+	sessionPath?: string;
+	repoRoot?: string;
 }
 
 export interface SessionListCommandInput {
-  kind: "session";
-  action: "list";
-  output: SessionCommandOutput;
+	kind: "session";
+	action: "list";
+	output: SessionCommandOutput;
 }
 
 export interface SessionGetCommandInput {
-  kind: "session";
-  action: "get" | "context";
-  output: SessionCommandOutput;
-  selector: SessionSelectorInput;
+	kind: "session";
+	action: "get" | "context";
+	output: SessionCommandOutput;
+	selector: SessionSelectorInput;
 }
 
 export interface SessionReviewCommandInput {
-  kind: "session";
-  action: "review";
-  output: SessionCommandOutput;
-  selector: SessionSelectorInput;
-  includePatch: boolean;
-  includeNotes?: boolean;
+	kind: "session";
+	action: "review";
+	output: SessionCommandOutput;
+	selector: SessionSelectorInput;
+	includePatch: boolean;
+	includeNotes?: boolean;
 }
 
 export interface SessionNavigateCommandInput {
-  kind: "session";
-  action: "navigate";
-  output: SessionCommandOutput;
-  selector: SessionSelectorInput;
-  filePath?: string;
-  hunkNumber?: number;
-  side?: "old" | "new";
-  line?: number;
-  commentDirection?: "next" | "prev";
+	kind: "session";
+	action: "navigate";
+	output: SessionCommandOutput;
+	selector: SessionSelectorInput;
+	filePath?: string;
+	hunkNumber?: number;
+	side?: "old" | "new";
+	line?: number;
+	commentDirection?: "next" | "prev";
 }
 
 export interface SessionReloadCommandInput {
-  kind: "session";
-  action: "reload";
-  output: SessionCommandOutput;
-  selector: SessionSelectorInput;
-  nextInput: CliInput;
-  sourcePath?: string;
+	kind: "session";
+	action: "reload";
+	output: SessionCommandOutput;
+	selector: SessionSelectorInput;
+	nextInput: CliInput;
+	sourcePath?: string;
 }
 
 export interface SessionCommentAddCommandInput {
-  kind: "session";
-  action: "comment-add";
-  output: SessionCommandOutput;
-  selector: SessionSelectorInput;
-  filePath: string;
-  side: "old" | "new";
-  line: number;
-  summary: string;
-  rationale?: string;
-  author?: string;
-  reveal: boolean;
+	kind: "session";
+	action: "comment-add";
+	output: SessionCommandOutput;
+	selector: SessionSelectorInput;
+	filePath: string;
+	side: "old" | "new";
+	line: number;
+	summary: string;
+	rationale?: string;
+	author?: string;
+	reveal: boolean;
 }
 
 export interface SessionCommentApplyItemInput {
-  filePath: string;
-  hunkNumber?: number;
-  side?: "old" | "new";
-  line?: number;
-  summary: string;
-  rationale?: string;
-  author?: string;
+	filePath: string;
+	hunkNumber?: number;
+	side?: "old" | "new";
+	line?: number;
+	summary: string;
+	rationale?: string;
+	author?: string;
 }
 
 export interface SessionCommentApplyCommandInput {
-  kind: "session";
-  action: "comment-apply";
-  output: SessionCommandOutput;
-  selector: SessionSelectorInput;
-  comments: SessionCommentApplyItemInput[];
-  revealMode: "none" | "first";
+	kind: "session";
+	action: "comment-apply";
+	output: SessionCommandOutput;
+	selector: SessionSelectorInput;
+	comments: SessionCommentApplyItemInput[];
+	revealMode: "none" | "first";
 }
 
 export interface SessionCommentListCommandInput {
-  kind: "session";
-  action: "comment-list";
-  output: SessionCommandOutput;
-  selector: SessionSelectorInput;
-  filePath?: string;
-  type?: SessionCommentListType;
+	kind: "session";
+	action: "comment-list";
+	output: SessionCommandOutput;
+	selector: SessionSelectorInput;
+	filePath?: string;
+	type?: SessionCommentListType;
 }
 
 export interface SessionCommentRemoveCommandInput {
-  kind: "session";
-  action: "comment-rm";
-  output: SessionCommandOutput;
-  selector: SessionSelectorInput;
-  commentId: string;
+	kind: "session";
+	action: "comment-rm";
+	output: SessionCommandOutput;
+	selector: SessionSelectorInput;
+	commentId: string;
 }
 
 export interface SessionCommentClearCommandInput {
-  kind: "session";
-  action: "comment-clear";
-  output: SessionCommandOutput;
-  selector: SessionSelectorInput;
-  filePath?: string;
-  confirmed: boolean;
+	kind: "session";
+	action: "comment-clear";
+	output: SessionCommandOutput;
+	selector: SessionSelectorInput;
+	filePath?: string;
+	confirmed: boolean;
 }
 
 export type SessionCommandInput =
-  | SessionListCommandInput
-  | SessionGetCommandInput
-  | SessionReviewCommandInput
-  | SessionNavigateCommandInput
-  | SessionReloadCommandInput
-  | SessionCommentAddCommandInput
-  | SessionCommentApplyCommandInput
-  | SessionCommentListCommandInput
-  | SessionCommentRemoveCommandInput
-  | SessionCommentClearCommandInput;
+	| SessionListCommandInput
+	| SessionGetCommandInput
+	| SessionReviewCommandInput
+	| SessionNavigateCommandInput
+	| SessionReloadCommandInput
+	| SessionCommentAddCommandInput
+	| SessionCommentApplyCommandInput
+	| SessionCommentListCommandInput
+	| SessionCommentRemoveCommandInput
+	| SessionCommentClearCommandInput;
 
 export interface VcsCommandInput {
-  kind: "vcs";
-  range?: string;
-  staged: boolean;
-  pathspecs?: string[];
-  options: CommonOptions;
+	kind: "vcs";
+	range?: string;
+	staged: boolean;
+	pathspecs?: string[];
+	options: CommonOptions;
 }
 
 export interface ShowCommandInput {
-  kind: "show";
-  ref?: string;
-  pathspecs?: string[];
-  options: CommonOptions;
+	kind: "show";
+	ref?: string;
+	pathspecs?: string[];
+	options: CommonOptions;
 }
 
 export interface StashShowCommandInput {
-  kind: "stash-show";
-  ref?: string;
-  options: CommonOptions;
+	kind: "stash-show";
+	ref?: string;
+	options: CommonOptions;
 }
 
 export interface FileCommandInput {
-  kind: "diff";
-  left: string;
-  right: string;
-  options: CommonOptions;
+	kind: "diff";
+	left: string;
+	right: string;
+	options: CommonOptions;
 }
 
 export interface PatchCommandInput {
-  kind: "patch";
-  file?: string;
-  text?: string;
-  options: CommonOptions;
+	kind: "patch";
+	file?: string;
+	text?: string;
+	options: CommonOptions;
 }
 
 export interface DiffToolCommandInput {
-  kind: "difftool";
-  left: string;
-  right: string;
-  path?: string;
-  options: CommonOptions;
+	kind: "difftool";
+	left: string;
+	right: string;
+	path?: string;
+	options: CommonOptions;
 }
 
 export type CliInput =
-  | VcsCommandInput
-  | ShowCommandInput
-  | StashShowCommandInput
-  | FileCommandInput
-  | PatchCommandInput
-  | DiffToolCommandInput;
+	| VcsCommandInput
+	| ShowCommandInput
+	| StashShowCommandInput
+	| FileCommandInput
+	| PatchCommandInput
+	| DiffToolCommandInput;
 
 export type ParsedCliInput =
-  | CliInput
-  | HelpCommandInput
-  | PagerCommandInput
-  | DaemonServeCommandInput
-  | SessionCommandInput;
+	| CliInput
+	| HelpCommandInput
+	| PagerCommandInput
+	| DaemonServeCommandInput
+	| SessionCommandInput;
 
 export interface AppBootstrap {
-  input: CliInput;
-  changeset: Changeset;
-  initialMode: LayoutMode;
-  initialTheme?: string;
-  initialThemeMode?: TerminalThemeMode;
-  customTheme?: CustomThemeConfig;
-  initialShowLineNumbers?: boolean;
-  initialWrapLines?: boolean;
-  initialShowHunkHeaders?: boolean;
-  initialShowAgentNotes?: boolean;
-  initialCopyDecorations?: boolean;
+	input: CliInput;
+	changeset: Changeset;
+	initialMode: LayoutMode;
+	initialTheme?: string;
+	initialThemeMode?: TerminalThemeMode;
+	customTheme?: CustomThemeConfig;
+	initialShowLineNumbers?: boolean;
+	initialWrapLines?: boolean;
+	initialShowHunkHeaders?: boolean;
+	initialShowAgentNotes?: boolean;
+	initialCopyDecorations?: boolean;
+	reviewNotesPath?: string;
 }
