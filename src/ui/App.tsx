@@ -162,7 +162,7 @@ export function App({
 	const selectedFile = review.selectedFile;
 	const selectedHunkIndex = review.selectedHunkIndex;
 	const moveToAnnotatedFile = review.moveToAnnotatedFile;
-	const moveToAnnotatedHunk = review.moveToAnnotatedHunk;
+	const moveToNote = review.moveToNote;
 	const moveToFile = review.moveToFile;
 
 	const jumpToFile = useCallback(
@@ -670,7 +670,7 @@ export function App({
 				focusFilter,
 				layoutMode,
 				moveToAnnotatedFile,
-				moveToAnnotatedHunk,
+				moveToAnnotatedHunk: review.moveToAnnotatedHunk,
 				moveToHunk: review.moveToHunk,
 				refreshCurrentInput: triggerRefreshCurrentInput,
 				requestQuit,
@@ -701,7 +701,7 @@ export function App({
 			focusFilter,
 			layoutMode,
 			moveToAnnotatedFile,
-			moveToAnnotatedHunk,
+			review.moveToAnnotatedHunk,
 			requestQuit,
 			review.moveToHunk,
 			selectLayoutMode,
@@ -751,9 +751,9 @@ export function App({
 		cancelDraftNote,
 		focusArea,
 		focusFilter,
-		moveToAnnotatedHunk,
 		moveToFile,
 		moveToHunk: review.moveToHunk,
+		moveToNote,
 		moveMenuItem,
 		openMenu,
 		pagerMode,
@@ -930,6 +930,7 @@ export function App({
 					headerStatsWidth={diffHeaderStatsWidth}
 					layout={resolvedLayout}
 					scrollRef={diffScrollRef}
+					selectedAnnotationId={review.selectedAnnotationId}
 					selectedFileId={selectedFile?.id}
 					selectedHunkIndex={selectedHunkIndex}
 					scrollToNote={review.scrollToNote}

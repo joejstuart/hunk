@@ -39,7 +39,7 @@ import type {
 import type { FileSourceStatus } from "../diff/expandCollapsedRows";
 import { selectGapForKeyboardToggle } from "../diff/expandCollapsedRows";
 import { trailingCollapsedLines } from "../diff/pierre";
-import { findNextHunkCursor } from "../lib/hunks";
+import { findNextHunkCursor, findNextNoteCursor } from "../lib/hunks";
 import { reviewNoteSource } from "../lib/agentAnnotations";
 import {
 	buildReviewState,
@@ -120,6 +120,7 @@ export interface ReviewSelectionOptions {
 	alignFileHeaderTop?: boolean;
 	preserveViewport?: boolean;
 	scrollToNote?: boolean;
+	selectedAnnotationId?: string | null;
 }
 
 export interface ReviewController {
@@ -137,7 +138,9 @@ export interface ReviewController {
 	moveToAnnotatedHunk: (delta: number) => void;
 	moveToFile: (delta: number) => void;
 	moveToHunk: (delta: number) => void;
+	moveToNote: (delta: number) => void;
 	scrollToNote: boolean;
+	selectedAnnotationId: string | null;
 	selectedFile: DiffFile | undefined;
 	selectedFileId: string;
 	selectedFileTopAlignRequestId: number;
@@ -194,6 +197,7 @@ export function useReviewController({
 	const [selectedFileTopAlignRequestId, setSelectedFileTopAlignRequestId] = useState(0);
 	const [selectedHunkRevealRequestId, setSelectedHunkRevealRequestId] = useState(0);
 	const [scrollToNote, setScrollToNote] = useState(false);
+	const [selectedAnnotationId, setSelectedAnnotationId] = useState<string | null>(null);
 	const [liveCommentsByFileId, setLiveCommentsByFileId] = useState<Record<string, LiveComment[]>>(
 		{},
 	);
@@ -256,6 +260,7 @@ export function useReviewController({
 		selectedHunk,
 		hunkCursors,
 		annotatedHunkCursors,
+		noteCursors,
 	} = useMemo(
 		() =>
 			buildReviewState({
@@ -281,6 +286,7 @@ export function useReviewController({
 			setSelectedFileId(fileId);
 			setSelectedHunkIndex(hunkIndex);
 			setScrollToNote(Boolean(options?.scrollToNote));
+			setSelectedAnnotationId(options?.selectedAnnotationId ?? null);
 
 			if (options?.alignFileHeaderTop) {
 				setSelectedFileTopAlignRequestId((current) => current + 1);
@@ -386,6 +392,36 @@ export function useReviewController({
 			selectHunk(nextCursor.fileId, nextCursor.hunkIndex, { scrollToNote: true });
 		},
 		[annotatedHunkCursors, hunkCursors, selectHunk, selectedFile?.id, selectedHunkIndex],
+	);
+
+	/** Jump to the next or previous individual annotation in the review stream. */
+	const moveToNote = useCallback(
+		(delta: number) => {
+			const nextCursor = findNextNoteCursor(
+				noteCursors,
+				selectedFile?.id,
+				selectedHunkIndex,
+				selectedAnnotationId,
+				delta,
+				hunkCursors,
+			);
+			if (!nextCursor) {
+				return;
+			}
+
+			selectHunk(nextCursor.fileId, nextCursor.hunkIndex, {
+				scrollToNote: true,
+				selectedAnnotationId: nextCursor.annotationId,
+			});
+		},
+		[
+			noteCursors,
+			selectedFile?.id,
+			selectedHunkIndex,
+			selectedAnnotationId,
+			hunkCursors,
+			selectHunk,
+		],
 	);
 
 	/** Cycle through only the currently visible files that carry annotations. */
@@ -1005,6 +1041,7 @@ export function useReviewController({
 		reviewNoteSummaries,
 		userNotesByFileId,
 		scrollToNote,
+		selectedAnnotationId,
 		selectedFile,
 		selectedFileId,
 		selectedFileTopAlignRequestId,
@@ -1025,6 +1062,7 @@ export function useReviewController({
 		moveToAnnotatedHunk,
 		moveToFile,
 		moveToHunk,
+		moveToNote,
 		navigateToLocation,
 		removeLiveComment,
 		removeUserNote,

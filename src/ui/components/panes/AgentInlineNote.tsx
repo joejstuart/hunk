@@ -123,6 +123,7 @@ export function AgentInlineNote({
 	annotation,
 	anchorSide,
 	file,
+	focused = false,
 	layout,
 	noteCount = 1,
 	noteIndex = 0,
@@ -134,6 +135,7 @@ export function AgentInlineNote({
 	annotation: AgentAnnotation;
 	anchorSide?: "old" | "new";
 	file?: DiffFile;
+	focused?: boolean;
 	layout: Exclude<LayoutMode, "auto">;
 	noteCount?: number;
 	noteIndex?: number;
@@ -194,6 +196,7 @@ export function AgentInlineNote({
 		};
 	}, [draft]);
 
+	const borderColor = focused ? theme.noteFocusBorder : theme.noteBorder;
 	const closeText = onClose ? "[x]" : "";
 	const titleText = `${inlineNoteTitle(annotation, noteIndex, noteCount)} - ${annotationRangeLabel(annotation, file)}`;
 	const splitWidths = splitColumnWidths(width);
@@ -295,7 +298,7 @@ export function AgentInlineNote({
 						<text>{" ".repeat(boxLeft)}</text>
 					</box>
 					<box style={{ width: 1, height: 1, backgroundColor: theme.panel }}>
-						<text fg={theme.noteBorder} bg={theme.panel}>
+						<text fg={borderColor} bg={theme.panel}>
 							│
 						</text>
 					</box>
@@ -305,7 +308,7 @@ export function AgentInlineNote({
 					</box>
 					<box style={{ width: 1, height: 1, backgroundColor: theme.panel }} />
 					<box style={{ width: 1, height: 1, backgroundColor: theme.panel }}>
-						<text fg={theme.noteBorder} bg={theme.panel}>
+						<text fg={borderColor} bg={theme.panel}>
 							│
 						</text>
 					</box>
@@ -322,13 +325,13 @@ export function AgentInlineNote({
 					</box>
 					<box style={{ width: boxWidth, height: 1, backgroundColor: theme.panel }}>
 						<text>
-							<span fg={theme.noteBorder} bg={theme.panel}>
+							<span fg={borderColor} bg={theme.panel}>
 								╭─
 							</span>
 							<span fg={theme.noteTitleText} bg={theme.panel}>
 								{draftTitleText}
 							</span>
-							<span fg={theme.noteBorder} bg={theme.panel}>
+							<span fg={borderColor} bg={theme.panel}>
 								{draftTopBorderSuffix}
 							</span>
 						</text>
@@ -359,7 +362,7 @@ export function AgentInlineNote({
 						{Array.from({ length: draftTextareaRows }, (_, rowIndex) => (
 							<text
 								key={`draft-textarea-left-border:${rowIndex}`}
-								fg={theme.noteBorder}
+								fg={borderColor}
 								bg={theme.panel}
 							>
 								│
@@ -426,7 +429,7 @@ export function AgentInlineNote({
 						{Array.from({ length: draftTextareaRows }, (_, rowIndex) => (
 							<text
 								key={`draft-textarea-right-border:${rowIndex}`}
-								fg={theme.noteBorder}
+								fg={borderColor}
 								bg={theme.panel}
 							>
 								│
@@ -444,7 +447,7 @@ export function AgentInlineNote({
 						<text>{" ".repeat(boxLeft)}</text>
 					</box>
 					<box style={{ width: boxWidth, height: 1, backgroundColor: theme.panel }}>
-						<text fg={theme.noteBorder} bg={theme.panel}>
+						<text fg={borderColor} bg={theme.panel}>
 							{draftActionBorder}
 						</text>
 					</box>
@@ -457,7 +460,7 @@ export function AgentInlineNote({
 						<text>{" ".repeat(footerButtonLeft)}</text>
 					</box>
 					<box style={{ width: 1, height: 1, backgroundColor: theme.panel }}>
-						<text fg={theme.noteBorder} bg={theme.panel}>
+						<text fg={borderColor} bg={theme.panel}>
 							│
 						</text>
 					</box>
@@ -467,7 +470,7 @@ export function AgentInlineNote({
 						</text>
 					</box>
 					<box style={{ width: 1, height: 1, backgroundColor: theme.panel }}>
-						<text fg={theme.noteBorder} bg={theme.panel}>
+						<text fg={borderColor} bg={theme.panel}>
 							│
 						</text>
 					</box>
@@ -477,7 +480,7 @@ export function AgentInlineNote({
 						</text>
 					</box>
 					<box style={{ width: 1, height: 1, backgroundColor: theme.panel }}>
-						<text fg={theme.noteBorder} bg={theme.panel}>
+						<text fg={borderColor} bg={theme.panel}>
 							│
 						</text>
 					</box>
@@ -490,7 +493,7 @@ export function AgentInlineNote({
 						<text>{" ".repeat(footerButtonLeft)}</text>
 					</box>
 					<box style={{ width: footerButtonWidth, height: 1, backgroundColor: theme.panel }}>
-						<text fg={theme.noteBorder} bg={theme.panel}>
+						<text fg={borderColor} bg={theme.panel}>
 							{draftButtonBottom}
 						</text>
 					</box>
@@ -508,7 +511,7 @@ export function AgentInlineNote({
 				<text>{" ".repeat(boxLeft)}</text>
 			</box>
 			<box style={{ width: 1, height: 1, backgroundColor: theme.panel }}>
-				<text fg={theme.noteBorder} bg={theme.panel}>
+				<text fg={borderColor} bg={theme.panel}>
 					│
 				</text>
 			</box>
@@ -520,7 +523,7 @@ export function AgentInlineNote({
 			</box>
 			<box style={{ width: 1, height: 1, backgroundColor: theme.panel }} />
 			<box style={{ width: 1, height: 1, backgroundColor: theme.panel }}>
-				<text fg={theme.noteBorder} bg={theme.panel}>
+				<text fg={borderColor} bg={theme.panel}>
 					│
 				</text>
 			</box>
@@ -535,13 +538,13 @@ export function AgentInlineNote({
 				</box>
 				<box style={{ width: savedTopPrefixWidth, height: 1, backgroundColor: theme.panel }}>
 					<text>
-						<span fg={theme.noteBorder} bg={theme.panel}>
+						<span fg={borderColor} bg={theme.panel}>
 							╭─
 						</span>
 						<span fg={theme.noteTitleText} bg={theme.panel}>
 							{savedTitleText}
 						</span>
-						<span fg={theme.noteBorder} bg={theme.panel}>
+						<span fg={borderColor} bg={theme.panel}>
 							{"─".repeat(savedTopBorderSuffixWidth)}
 						</span>
 					</text>
@@ -562,7 +565,7 @@ export function AgentInlineNote({
 					</box>
 				) : null}
 				<box style={{ width: 1, height: 1, backgroundColor: theme.panel }}>
-					<text fg={theme.noteBorder} bg={theme.panel}>
+					<text fg={borderColor} bg={theme.panel}>
 						╮
 					</text>
 				</box>
@@ -579,7 +582,7 @@ export function AgentInlineNote({
 					<text>{" ".repeat(boxLeft)}</text>
 				</box>
 				<box style={{ width: boxWidth, height: 1, backgroundColor: theme.panel }}>
-					<text fg={theme.noteBorder} bg={theme.panel}>
+					<text fg={borderColor} bg={theme.panel}>
 						{bottomBorder}
 					</text>
 				</box>

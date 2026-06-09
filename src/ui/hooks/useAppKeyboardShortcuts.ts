@@ -53,9 +53,9 @@ export interface UseAppKeyboardShortcutsOptions {
 	cancelDraftNote: () => void;
 	focusArea: FocusArea;
 	focusFilter: () => void;
-	moveToAnnotatedHunk: (delta: number) => void;
 	moveToFile: (delta: number) => void;
 	moveToHunk: (delta: number) => void;
+	moveToNote: (delta: number) => void;
 	moveMenuItem: (delta: number) => void;
 	openMenu: (menuId: MenuId) => void;
 	pagerMode: boolean;
@@ -91,9 +91,9 @@ export function useAppKeyboardShortcuts({
 	cancelDraftNote,
 	focusArea,
 	focusFilter,
-	moveToAnnotatedHunk,
 	moveToFile,
 	moveToHunk,
+	moveToNote,
 	moveMenuItem,
 	openMenu,
 	pagerMode,
@@ -495,12 +495,12 @@ export function useAppKeyboardShortcuts({
 		}
 
 		if (key.sequence === "{") {
-			runAndCloseMenu(() => moveToAnnotatedHunk(-1));
+			runAndCloseMenu(() => moveToNote(-1));
 			return;
 		}
 
 		if (key.sequence === "}") {
-			runAndCloseMenu(() => moveToAnnotatedHunk(1));
+			runAndCloseMenu(() => moveToNote(1));
 		}
 	};
 

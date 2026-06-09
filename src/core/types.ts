@@ -141,6 +141,7 @@ export interface CustomThemeConfig {
 	fileModified?: string;
 	fileUntracked?: string;
 	noteBorder?: string;
+	noteFocusBorder?: string;
 	noteBackground?: string;
 	noteTitleBackground?: string;
 	noteTitleText?: string;
